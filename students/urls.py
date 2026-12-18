@@ -1,0 +1,20 @@
+from django.urls import path
+from . import views
+
+app_name = "students"
+
+
+		# • "" → views.student_list (name="list")
+		# • "create/" → views.student_create (name="create")
+		# • "<int:student_id>/" → views.student_detail (name="detail")
+		# • "department/<str:dept_name>/" → views.student_by_department (name="by_department")
+		# • "profile/<slug:profile_slug>/" → views.student_profile_slug (name="profile_slug")
+
+
+urlpatterns =[
+    path("",views.student_list,name="list"),
+    path("create/",views.create_student,name="create"),
+    path("<int:student_id>/",views.student_detail,name="detail"),
+    path("department/<str:dept_name>/",views.student_by_departement,name="by_department"),
+    path("profile/<slug:profile_slug>/",views.student_profile_slug,name="profile_slug")
+]
