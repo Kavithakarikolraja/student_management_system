@@ -1,35 +1,109 @@
 from django.shortcuts import render
 from django.http import JsonResponse
+import json
+from django.views.decorators.csrf import csrf_exempt
 
 # Create your views here.
 
+STUDENTS_DB = [
+    {"id": 1, "name": "Arun Kumar", "email": "arun@example.com", "city": "Chennai"},
+    {"id": 2, "name": "Priya Nair", "email": "priya@example.com", "city": "Coimbatore"},
+]
+
+
+# 2. Upgrade student_list(request) (GET /api/students/):
+# 	• Check if request.method != "GET": → return JsonResponse({"error": "Method not allowed"}, status=405).
+# 	• Read the optional query parameter city = request.GET.get("city").
+# 	• If city is provided, filter STUDENTS_DB where s["city"].lower() == city.lower(); otherwise keep all items in STUDENTS_DB.
+# 	• Return JsonResponse({"count": len(results), "students": results}, status=200).
+
+
 def student_list(request):
-    city = request.GET.get("city","All")
-    return JsonResponse({
-        "route" : "students",
-        "filtered_city" : city
-    })
 
+    if request.method != "GET":
+        return JsonResponse({
+            "Error" : "Method not allowed"
+        },status = 405)
+    
+    city = request.GET.get("city")
+
+    if city :
+        result = [s for s in STUDENTS_DB if s["city"].lower()==city.lower()]
+    else:
+        result = STUDENTS_DB
+
+    return JsonResponse({
+        "count":len(result),
+        "students":result,
+    },status=200)
+
+# 4. Upgrade student_create(request) (POST /api/students/create/):
+# 	• Add @csrf_exempt on the line right above def student_create(request):.
+# 	• Check if request.method != "POST": → return JsonResponse({"error": "Method not allowed"}, status=405).
+# 	• Parse request.body inside try: data = json.loads(request.body) and catch json.JSONDecodeError to return JsonResponse({"error": "Invalid JSON"}, status=400).
+# 	• Extract and strip "name", "email", and "city" from data (str(data.get("name", "")).strip()). If any of the three is empty, return JsonResponse({"error": "name, email, and city are required"}, status=400).
+# 	• Calculate new_id = STUDENTS_DB[-1]["id"] + 1 if STUDENTS_DB else 1, create the new_student dictionary, append() it to STUDENTS_DB, and return JsonResponse(new_student, status=201).
+
+@csrf_exempt
 def create_student(request):
-    return JsonResponse({
-        "route" : "studnet_create",
-        "method" : request.method 
-    })
+
+    if request.method != "POST":
+        return JsonResponse({
+            "Error" : "Method not allowed"
+        },status = 405)
+    
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        return JsonResponse({
+            "error": "Invalid JSON"
+        }, status=400)
+    name = str(data.get("name","").strip())
+    email = str(data.get("email","").strip())
+    city = str(data.get("city","").strip())
+
+    if not name or not email or not city:
+        return JsonResponse({
+            "error" : "name,mail,city rae required"
+        },status = 404)
+
+    new_id = STUDENTS_DB[-1]["id"] + 1 if STUDENTS_DB else 1
+    new_student = {"id":new_id,"name":name,"email":email,"city":city}
+    STUDENTS_DB.append(new_student)
+    return JsonResponse(
+        new_student,status = 201
+    )
+    
 
 
+# 2. student_detail(request, student_id) — GET /api/students/<int:student_id>/
 
-# 	• student_detail(request, student_id): Return JsonResponse({"route": "student_detail", "id": student_id, "type": type(student_id).__name__}).
-# 	• student_by_department(request, dept_name): Return JsonResponse({"route": "by_department", "department": dept_name}).
-#   • student_profile_slug(request, profile_slug): Return JsonResponse({"route": "profile_slug", "slug": profile_slug}).
+# • Method check: Reject non-GET with status=405.
+# • Loop & search: Loop through for student in STUDENTS_DB::
+# 	• if student["id"] == student_id: → return JsonResponse(student, status=200)
+# • If the loop finishes without finding a match:
+# 	• return JsonResponse({"error": "Student not found"}, status=404)
+
+
 
 
 def student_detail(request,student_id):
-    return JsonResponse({
-        "route" : "student_detail",
-        "id" : student_id,
-        "type" : type(student_id).__name__
 
-    })
+   if request.method != "GET":
+       return JsonResponse({
+           "Error":"Method not allowed"
+       },status=405)
+
+   for student in STUDENTS_DB:
+       if student["id"] == student_id:
+           return JsonResponse({
+               "student" : student
+           },status=200)
+       
+   return JsonResponse({
+        "Error" : "Student not found"
+    },status = 404)
+
 
 def student_by_departement(request,dept_name):
     return JsonResponse({
