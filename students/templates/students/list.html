@@ -1,0 +1,26 @@
+{% extends "students/base.html" %}
+{% block title %} Student Directory {% endblock %}
+{%  block content %}
+<h2>Total Students:{{students|length}}</h2>
+    <ul>
+        {% for s in students %}
+            <li>
+                <a href="{% url 'students:page_detail' s.id %}">{{s.name}}</a>
+                {{s.city}} 
+                {% if s.city == "Chennai" %}
+                    <strong>[HQ city]</strong>
+                {% endif %}
+            </li>
+        {% empty %}
+        <p>No students found.</p>
+        {% endfor %}
+
+    </ul>
+    
+
+{% endblock %}
+
+
+
+
+

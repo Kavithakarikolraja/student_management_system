@@ -1,5 +1,6 @@
 from django.shortcuts import render
 from django.http import JsonResponse
+from django.http import HttpResponse
 import json
 from django.views.decorators.csrf import csrf_exempt
 
@@ -10,6 +11,14 @@ STUDENTS_DB = [
     {"id": 2, "name": "Priya Nair", "email": "priya@example.com", "city": "Coimbatore"},
 ]
 
+def student_page_list(request):
+    return render(request,"students/list.html",{"students":STUDENTS_DB})
+
+def student_page_detail(request, student_id):
+    for student in STUDENTS_DB:
+        if student["id"] == student_id:
+            return render(request, "students/detail.html", {"student": student})
+    return HttpResponse("Student not found", status=404)
 
 # 2. Upgrade student_list(request) (GET /api/students/):
 # 	• Check if request.method != "GET": → return JsonResponse({"error": "Method not allowed"}, status=405).
@@ -64,7 +73,7 @@ def create_student(request):
 
     if not name or not email or not city:
         return JsonResponse({
-            "error" : "name,mail,city rae required"
+            "error" : "name,mail,city are required"
         },status = 404)
 
     new_id = STUDENTS_DB[-1]["id"] + 1 if STUDENTS_DB else 1

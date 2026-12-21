@@ -1,0 +1,9 @@
+{% extends "students/base.html" %}
+
+{% block title %}{{ student.name }}{% endblock %}
+
+{% block content %}
+    <h2>{{ student.name }}</h2>
+    <p>ID: {{ student.id }} | Email: {{ student.email }} | City: {{ student.city }}</p>
+    <a href="{% url 'students:page_list' %}">Back to All Students</a>
+{% endblock %}

@@ -27,6 +27,6 @@ coalesce(sum(o.amount),0) as total_completed
 from users u
 left join orders o
 on u.user_id = o.user_id
-where u.status = "Completed"
-group by u.ser_id,u.full_name
+and o.status = Completed
+group by u.user_id,u.full_name
 order by total_completed desc;
