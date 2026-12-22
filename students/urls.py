@@ -19,5 +19,6 @@ urlpatterns =[
     path("profile/<slug:profile_slug>/",views.student_profile_slug,name="profile_slug"),
     path("pages/", views.student_page_list, name="page_list"),
     path("pages/<int:student_id>/", views.student_page_detail, name="page_detail"),
+    path("pages/register/",views.student_register,name="student_regitser")
 
 ]

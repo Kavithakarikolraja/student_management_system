@@ -1,8 +1,10 @@
 from django.shortcuts import render
+from django.shortcuts import redirect
 from django.http import JsonResponse
 from django.http import HttpResponse
 import json
 from django.views.decorators.csrf import csrf_exempt
+from . forms import StudentForm
 
 # Create your views here.
 
@@ -125,3 +127,34 @@ def student_profile_slug(request,profile_slug):
         "route":"profile_slug",
         "slug":profile_slug
     })
+
+
+
+# . students/views.py (Add student_register(request))
+
+# • Imports at top: Import redirect alongside render (from django.shortcuts import render, redirect), and import StudentForm from .forms.
+# • Logic inside student_register(request):
+# 	• If request.method == "POST":
+# 		• Bind form data: form = StudentForm(request.POST)
+# 		• If form.is_valid():
+# 			• Compute new_id (STUDENTS_DB[-1]["id"] + 1 if STUDENTS_DB else 1).
+# 			• Append a dictionary with "id", "name", "email", and "city" (.strip()) from form.cleaned_data into STUDENTS_DB.
+# 			• Return redirect("students:page_list").
+# 	• Else (GET request):
+# 		• Create an empty unbound form: form = StudentForm().
+# 	• At the bottom (runs for both GET and invalid POST so errors display!): return render(request, "students/register.html", {"form": form}).
+
+
+def student_register(request):
+
+    if request.method == "POST":
+        form = StudentForm(request.POST)
+        if form.is_valid():
+            new_id = STUDENTS_DB[-1]["id"]+1 if STUDENTS_DB else 1
+            new_student = {"id":new_id,"name":form.cleaned_data["name"],"email":form.cleaned_data["email"],"city":form.cleaned_data["city"].strip()}
+            STUDENTS_DB.append(new_student)
+            return redirect("students:page_list")
+    else:
+        form =  StudentForm()
+
+    return render(request,"students/register.html",{"form":form})
