@@ -158,3 +158,49 @@ def student_register(request):
         form =  StudentForm()
 
     return render(request,"students/register.html",{"form":form})
+
+
+# • student_edit(request, student_id):
+# 	1. Find the matching student dictionary in STUDENTS_DB by student_id (if not found, return HttpResponse("Student not found", status=404)).
+# 	2. If request.method == "POST":
+# 		• Bind form = StudentForm(request.POST, student_id=student_id).
+# 		• If form.is_valid(): update student["name"], student["email"], and student["city"] (.strip()), then return redirect("students:page_detail", student_id=student_id).
+# 	3. Else (GET):
+# 		• Create form = StudentForm(initial=student, student_id=student_id).
+# 	4. Return render(request, "students/edit.html", {"form": form, "student": student}).
+
+def student_edit(request,student_id):
+
+    student = next((s for s in STUDENTS_DB if s["id"] == student_id), None)
+    if not student:
+        return HttpResponse("Student not found!",status=404)
+
+    if request.method == "POST":
+        form = StudentForm(request.POST,student_id=student_id)
+        if form.is_valid():
+            student["name"] = form.cleaned_data["name"]
+            student["email"] = form.cleaned_data["email"]
+            student["city"] = form.cleaned_data["city"].strip()
+            return redirect("students:page_detail",student_id=student_id)
+    else:
+        form = StudentForm(initial = student,student_id=student_id)
+
+    return render(request,"students/edit.html",{"form":form,"student":student})
+
+
+# • student_delete(request, student_id):
+# 	1. Only allow POST: if request.method != "POST", return HttpResponse("Method not allowed", status=405).
+# 	2. Loop with enumerate(STUDENTS_DB), find matching student_id, STUDENTS_DB.pop(i), break, and return redirect("students:page_list") (if not found, return 404).
+
+
+def student_delete(request,student_id):
+    if request.method != "POST":
+        return HttpResponse("Method not allowed",status=405)
+    student = next((s for s in STUDENTS_DB if s["id"] == student_id), None)
+    if not student:
+        return HttpResponse("Student not found!",status=404)
+    for i,s in enumerate(STUDENTS_DB):
+        if s["id"] == student_id:
+            STUDENTS_DB.pop(i)
+            break
+    return redirect("students:page_list")

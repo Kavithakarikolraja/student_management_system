@@ -1,0 +1,13 @@
+{% extends "students/base.html" %}
+
+{% block title %}Edit {{ student.name }}{% endblock %}
+
+{% block content %}
+    <h2>Edit Student: {{ student.name }}</h2>
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save Changes</button>
+    </form>
+    <p><a href="{% url 'students:page_detail' student.id %}">Cancel</a></p>
+{% endblock %}

@@ -5,5 +5,11 @@
 {% block content %}
     <h2>{{ student.name }}</h2>
     <p>ID: {{ student.id }} | Email: {{ student.email }} | City: {{ student.city }}</p>
+    <p><a href="{% url 'students:page_edit' student.id %}">Edit Student</a></p>
+
+    <form method="POST" action="{% url 'students:page_delete' student.id %}">
+        {% csrf_token %}
+        <button type="submit">Delete Student</button>
+    </form>
     <a href="{% url 'students:page_list' %}">Back to All Students</a>
 {% endblock %}

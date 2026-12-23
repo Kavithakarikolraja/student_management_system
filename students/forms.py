@@ -19,11 +19,17 @@ class StudentForm(forms.Form):
     email = forms.EmailField()
     city = forms.CharField(min_length=2,max_length=50)
 
+    def __init__(self,*args,student_id=None,**kwargs):
+        self.student_id = student_id
+        super().__init__(*args,**kwargs)
+
+    
+
     def clean_email(self):
         from . views import STUDENTS_DB
         email = self.cleaned_data["email"].lower().strip()
         for s in STUDENTS_DB:
-            if s["email"] == email:
+            if s["email"] == email and s["id"] != self.student_id:
                 forms.ValidationError("Email already registered..!!!")
         return email
 
