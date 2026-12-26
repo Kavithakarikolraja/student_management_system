@@ -1,0 +1,65 @@
+<h2>Student Directory</h2>
+
+<!-- Search & Sort Form (Uses GET so URL query params ?q=...&sort=... are shareable) -->
+<form method="GET" style="margin-bottom: 16px;">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search name, email, city, or dept...">
+    <select name="sort">
+        <option value="-marks" {% if sort_by == "-marks" %}selected{% endif %}>Marks: High -> Low</option>
+        <option value="marks" {% if sort_by == "marks" %}selected{% endif %}>Marks: Low -> High</option>
+        <option value="name" {% if sort_by == "name" %}selected{% endif %}>Name: A -> Z</option>
+        <option value="-name" {% if sort_by == "-name" %}selected{% endif %}>Name: Z -> A</option>
+        <option value="-joined_at" {% if sort_by == "-joined_at" %}selected{% endif %}>Newest First</option>
+    </select>
+    <button type="submit">Apply</button>
+    {% if query %}
+        <a href="?">Reset</a>
+    {% endif %}
+</form>
+
+<!-- Overall Stats (from aggregate()) -->
+<p>
+    <strong>Total Students:</strong> {{ overall_stats.total_students }} |
+    <strong>Average Marks:</strong> {{ overall_stats.avg_marks|default:0|floatformat:1 }} |
+    <strong>Top Score:</strong> {{ overall_stats.highest_marks|default:0 }}
+</p>
+
+<!-- Course-Wise Stats (from annotate()) -->
+<h3>Course Summary</h3>
+<ul>
+    {% for course in course_stats %}
+        <li>
+            <strong>{{ course.code }} — {{ course.title }}:</strong>
+            {{ course.student_count }} student(s), Avg Marks: {{ course.avg_marks|default:0|floatformat:1 }}
+        </li>
+    {% endfor %}
+</ul>
+
+<!-- Student Table -->
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>City</th>
+            <th>Department</th>
+            <th>Course</th>
+            <th>Marks</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in students %}
+            <tr>
+                <td>{{ s.name }}</td>
+                <td>{{ s.email }}</td>
+                <td>{{ s.city }}</td>
+                <td>{{ s.department.code|default:"-" }}</td>
+                <td>{{ s.course.code|default:"-" }}</td>
+                <td>{{ s.marks }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="6">No students matched your search.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>

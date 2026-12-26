@@ -21,3 +21,14 @@ Day 04 — Mon, Dec 21, 2026
 Day 05 — Tue, Dec 22, 2026
 • Built: Django StudentForm (students/forms.py) with built-in field constraints (CharField, EmailField) and custom clean_email() / clean_name() validation, register.html with {% csrf_token %} and {{ form.as_p }}, student_register view (GET/POST handling + redirect) and pages/register/ route, plus an O(n) Java HashMap DistinctAbsolute (Contains Duplicate II) solution and a PostgreSQL departments–employees LEFT JOIN + DECIMAL(10, 2) aggregation query.
 • Learned: Django's 3-stage form.is_valid() pipeline, frontend HTML5 vs. backend Python validation security, CsrfViewMiddleware token/cookie verification (403 Forbidden), resolving views.py ↔ forms.py circular imports and UnboundLocalError, and Computer Networking ports, sockets, 127.0.0.1 loopback vs. 0.0.0.0 wildcard binding, well-known/registered/ephemeral port ranges, and Windows netstat -ano + tasklist PID inspection.
+
+
+Day 06 — Wed, Dec 23, 2026
+• Built: Complete Student Management System Part 1 (Full CRUD) by adding StudentForm.__init__ with super() and student_id tracking, student_edit view (initial=student pre-fill + update validation), edit.html template, POST-only CSRF-protected student_delete view (405 Method Not Allowed on GET) with detail.html action controls, plus an O(n) Java sliding window MaxSubSum solution and a PostgreSQL courses–enrollments LEFT JOIN + DECIMAL(10, 2) + HAVING revenue query.
+• Learned: Python OOP inheritance with __init__ and super().__init__(*args, **kwargs), why GET requests must never mutate data, why SQL HAVING executes before SELECT (requiring full aggregate expressions instead of aliases), Computer Networking Module 1 end-to-end packet flow (Browser → OS Socket → Middleware → URLs → View), Cat6 (100m full-duplex) vs. Wi-Fi (802.11 half-duplex jitter), and live testing runserver 0.0.0.0:8000 vs. 127.0.0.1:8000.
+
+Day 07 — Thu, Dec 24, 2026
+• Built: Django Department, Course, and Student models (students/models.py) with ForeignKey relationships (CASCADE & SET_NULL), related_name reverse lookups, and __str__ representations, generated and applied migrations (0001_initial & 0002), verified ORM queries (get_or_create, filter, exclude, get, qs.query) in manage.py shell, plus an O(N * K) Java LinkedHashMap GroupAnagrams solution and a PostgreSQL multi-LEFT JOIN COUNT(DISTINCT) department summary query.
+• Learned: Django ORM lazy QuerySet evaluation vs. immediate execution, how django_migrations tracks applied schemas, why python manage.py shell requires restarting to reload updated model methods, Computer Networking Layer 2 48-bit MAC structure (24-bit OUI + 24-bit NIC), Broadcast MAC (FF-FF-FF-FF-FF-FF), Ethernet II frame fields (EtherType 0x0800/0x0806 & 1500-byte MTU), CRC-32 error detection, and inspecting physical MAC addresses with ipconfig /all.
+
+

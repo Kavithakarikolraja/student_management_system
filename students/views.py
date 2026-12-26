@@ -5,6 +5,8 @@ from django.http import HttpResponse
 import json
 from django.views.decorators.csrf import csrf_exempt
 from . forms import StudentForm
+from django.db.models import Q,Count,Avg,Min,Max
+from . models import Student,Department,Course
 
 # Create your views here.
 
@@ -28,26 +30,52 @@ def student_page_detail(request, student_id):
 # 	• If city is provided, filter STUDENTS_DB where s["city"].lower() == city.lower(); otherwise keep all items in STUDENTS_DB.
 # 	• Return JsonResponse({"count": len(results), "students": results}, status=200).
 
+# again uppdgrading to perform ORM related operations
 
 def student_list(request):
 
-    if request.method != "GET":
-        return JsonResponse({
-            "Error" : "Method not allowed"
-        },status = 405)
+    query = request.GET.get("q"," ").strip()
+    sort_by = request.GET.get("sort","-marks")
+
+    allowed_sort = ["name","-name","marks","-marks","joined_at","-joined_at"]
+    if sort_by not in allowed_sort:
+        sort_by = "-marks"
+
+    students = Student.objects.select_related("department","course").all()
+
+    if sort_by:
+        students = students.filter(
+            Q(name__icontains=query)|
+            Q(email__icontains = query)|
+            Q(city__icontains= query)|
+            Q(department__code__icontains = query)
+        )
+
+    students = students.order_by(sort_by)
+
+    overall_stats = students.aggregate(
+        total_students=Count("id"),
+        avg_marks=Avg("marks"),
+        highest_marks=Max("marks"),
+    )
+
+    course_stats = Course.objects.annotate(
+        student_count=Count("students"),
+        avg_marks=Avg("students__marks"),
+    ).order_by("-student_count", "code")
+
+    context = {
+         "students": students,
+    "query": query,
+    "sort_by": sort_by,
+    "overall_stats": overall_stats,
+    "course_stats": course_stats,
+    }
+
+    return render(request, "students/index.html", context)
+
+
     
-    city = request.GET.get("city")
-
-    if city :
-        result = [s for s in STUDENTS_DB if s["city"].lower()==city.lower()]
-    else:
-        result = STUDENTS_DB
-
-    return JsonResponse({
-        "count":len(result),
-        "students":result,
-    },status=200)
-
 # 4. Upgrade student_create(request) (POST /api/students/create/):
 # 	• Add @csrf_exempt on the line right above def student_create(request):.
 # 	• Check if request.method != "POST": → return JsonResponse({"error": "Method not allowed"}, status=405).
