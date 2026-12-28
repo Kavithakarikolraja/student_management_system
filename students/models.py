@@ -26,6 +26,13 @@ class Course(models.Model):
         return f"{self.code} - {self.title}"
 
 
+class Skill(models.Model):
+    name = models.CharField(max_length=50,unique=True)
+
+    def __str__(self):
+        return f"{self.name}"
+
+
 class Student(models.Model):
 
     name = models.CharField(max_length=100)
@@ -46,11 +53,30 @@ class Student(models.Model):
         blank=True,
         related_name="students"
     )
+    skills = models.ManyToManyField(
+        Skill,
+        blank=True,
+        related_name="students",
+    )
     marks = models.PositiveIntegerField(default=0)
     joined_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"{self.name} ({self.email})"
+
+
+class StudentProfile(models.Model):
+    student = models.OneToOneField(
+        Student,
+        on_delete=models.CASCADE,
+        related_name="profile",
+    )
+    bio = models.TextField(max_length=100)
+    github_url = models.URLField(max_length=200)
+    phone = models.CharField(max_length=15)
+
+    def __str__(self):
+        return f"Profile of : {self.student.name}"
 
 # from django.db.models import Q, Count, Avg, Max, Min
 # from django.utils import timezone
