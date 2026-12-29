@@ -7,6 +7,8 @@ from django.views.decorators.csrf import csrf_exempt
 from . forms import StudentForm
 from django.db.models import Q,Count,Avg,Min,Max
 from . models import Student,Department,Course
+from django.test.utils import CaptureQueriesContext
+from django.db import connection
 
 # Create your views here.
 
@@ -41,29 +43,32 @@ def student_list(request):
     if sort_by not in allowed_sort:
         sort_by = "-marks"
 
-    students = Student.objects.select_related("department","course").all()
+    with CaptureQueriesContext(connection) as ctx:
 
-    if sort_by:
-        students = students.filter(
-            Q(name__icontains=query)|
-            Q(email__icontains = query)|
-            Q(city__icontains= query)|
-            Q(department__code__icontains = query)
+        students = Student.objects.select_related("department","course").prefetch_related("skills")
+
+        if sort_by:
+            students = students.filter(
+                Q(name__icontains=query)|
+                Q(email__icontains = query)|
+                Q(city__icontains= query)|
+                Q(department__code__icontains = query)
+            ).distinct()
+
+        students = students.order_by(sort_by)
+
+        overall_stats = students.aggregate(
+            total_students=Count("id"),
+            avg_marks=Avg("marks"),
+            highest_marks=Max("marks"),
         )
 
-    students = students.order_by(sort_by)
+        course_stats = Course.objects.annotate(
+            student_count=Count("students"),
+            avg_marks=Avg("students__marks"),
+        ).order_by("-student_count", "code")
 
-    overall_stats = students.aggregate(
-        total_students=Count("id"),
-        avg_marks=Avg("marks"),
-        highest_marks=Max("marks"),
-    )
-
-    course_stats = Course.objects.annotate(
-        student_count=Count("students"),
-        avg_marks=Avg("students__marks"),
-    ).order_by("-student_count", "code")
-
+    print(f"[student_list] Total SQL Queries Executed: {len(ctx)}")
     context = {
          "students": students,
     "query": query,

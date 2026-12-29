@@ -2,7 +2,7 @@
 
 <!-- Search & Sort Form (Uses GET so URL query params ?q=...&sort=... are shareable) -->
 <form method="GET" style="margin-bottom: 16px;">
-    <input type="text" name="q" value="{{ query }}" placeholder="Search name, email, city, or dept...">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search name, email, city, dept, or skill...">
     <select name="sort">
         <option value="-marks" {% if sort_by == "-marks" %}selected{% endif %}>Marks: High -> Low</option>
         <option value="marks" {% if sort_by == "marks" %}selected{% endif %}>Marks: Low -> High</option>
@@ -43,22 +43,44 @@
             <th>City</th>
             <th>Department</th>
             <th>Course</th>
+            <th>Skills</th>
             <th>Marks</th>
         </tr>
     </thead>
     <tbody>
         {% for s in students %}
             <tr>
-                <td>{{ s.name }}</td>
+                <td>
+                    <strong>{{ s.name }}</strong>
+                    {% if s.profile.bio %}
+                        <br><small style="color: #555;">{{ s.profile.bio }}</small>
+                    {% endif %}
+                </td>
                 <td>{{ s.email }}</td>
                 <td>{{ s.city }}</td>
                 <td>{{ s.department.code|default:"-" }}</td>
                 <td>{{ s.course.code|default:"-" }}</td>
+                <td>
+                    {% for skill in s.skills.all %}
+                        <span style="
+                            display: inline-block;
+                            background: #eef2ff;
+                            color: #3730a3;
+                            border: 1px solid #c7d2fe;
+                            padding: 2px 8px;
+                            border-radius: 12px;
+                            font-size: 0.85em;
+                            margin: 2px;
+                        ">{{ skill.name }}</span>
+                    {% empty %}
+                        <span style="color: #888;">-</span>
+                    {% endfor %}
+                </td>
                 <td>{{ s.marks }}</td>
             </tr>
         {% empty %}
             <tr>
-                <td colspan="6">No students matched your search.</td>
+                <td colspan="7">No students matched your search.</td>
             </tr>
         {% endfor %}
     </tbody>
