@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System — Reports</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 960px; margin: 24px auto; padding: 0 16px; color: #222; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .badge { background: #e6f4ea; color: #137333; padding: 6px 12px; border-radius: 16px; font-size: 13px; font-weight: bold; }
+        .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px; }
+        .card { border: 1px solid #ddd; border-radius: 8px; padding: 14px; background: #fafafa; }
+        .card h4 { margin: 0 0 6px; font-size: 13px; color: #555; }
+        .card p { margin: 0; font-size: 22px; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 28px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #f2f4f8; }
+        .skill-pill { display: inline-block; background: #eef2ff; color: #1e40af; padding: 6px 12px; border-radius: 14px; margin: 4px 6px 4px 0; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div>
+            <h1>Student Management System — Reports</h1>
+            <a href="{% url 'students:list' %}">← Back to Student Directory</a>
+        </div>
+        <span class="badge">Executed in {{ query_count }} SQL queries</span>
+    </div>
+
+    <!-- 1. Overall Summary Cards -->
+    <div class="cards">
+        <div class="card">
+            <h4>Total Students</h4>
+            <p>{{ overall_stats.total_students|default:0 }}</p>
+        </div>
+        <div class="card">
+            <h4>Average Marks</h4>
+            <p>{{ overall_stats.avg_marks|floatformat:2|default:"0.00" }}</p>
+        </div>
+        <div class="card">
+            <h4>Highest Marks</h4>
+            <p>{{ overall_stats.highest_marks|default:0 }}</p>
+        </div>
+        <div class="card">
+            <h4>Lowest Marks</h4>
+            <p>{{ overall_stats.lowest_marks|default:0 }}</p>
+        </div>
+    </div>
+
+    <!-- 2. Top 3 Performing Students -->
+    <h2>Top 3 Performing Students</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Course</th>
+                <th>Marks</th>
+                <th>Profile Bio</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in top_students %}
+            <tr>
+                <td>#{{ forloop.counter }}</td>
+                <td>{{ s.name }}</td>
+                <td>{{ s.department.code|default:"Unassigned" }}</td>
+                <td>{{ s.course.code|default:"Unassigned" }}</td>
+                <td><strong>{{ s.marks }}</strong></td>
+                <td>{{ s.profile.bio|default:"No profile bio" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6">No students found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- 3. Department-Wise Report -->
+    <h2>Department Summary</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Department Name</th>
+                <th>Total Students</th>
+                <th>Average Marks</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in dept_report %}
+            <tr>
+                <td>{{ d.code }}</td>
+                <td>{{ d.name }}</td>
+                <td>{{ d.student_count }}</td>
+                <td>{{ d.avg_marks|floatformat:2|default:"0.00" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4">No departments found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- 4. Course Enrollment Report -->
+    <h2>Course Enrollment Summary</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Course Title</th>
+                <th>Enrolled Students</th>
+                <th>Average Marks</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in course_report %}
+            <tr>
+                <td>{{ c.code }}</td>
+                <td>{{ c.title }}</td>
+                <td>{{ c.enrolled_count }}</td>
+                <td>{{ c.avg_marks|floatformat:2|default:"0.00" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4">No courses found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- 5. Skill Popularity -->
+    <h2>Skill Popularity</h2>
+    <div style="margin-bottom: 28px;">
+        {% for sk in skill_report %}
+            <span class="skill-pill">{{ sk.name }} ({{ sk.student_count }})</span>
+        {% empty %}
+            <p>No skills added yet.</p>
+        {% endfor %}
+    </div>
+
+    <!-- 6. Unassigned Students -->
+    <h2>Unassigned Students (Missing Department or Course)</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Department</th>
+                <th>Course</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in unassigned_students %}
+            <tr>
+                <td>{{ u.name }}</td>
+                <td>{{ u.email }}</td>
+                <td>{{ u.department.code|default:"Missing" }}</td>
+                <td>{{ u.course.code|default:"Missing" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4">All students are assigned to both a department and a course!</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+</html>

@@ -6,7 +6,7 @@ import json
 from django.views.decorators.csrf import csrf_exempt
 from . forms import StudentForm
 from django.db.models import Q,Count,Avg,Min,Max
-from . models import Student,Department,Course
+from . models import Student,Department,Course,Skill
 from django.test.utils import CaptureQueriesContext
 from django.db import connection
 
@@ -237,3 +237,72 @@ def student_delete(request,student_id):
             STUDENTS_DB.pop(i)
             break
     return redirect("students:page_list")
+
+
+
+
+
+
+# 1. students/views.py — Create student_reports(request)
+
+# • Import: Add Skill to your .models import line (Department, Course, Student, Skill).
+# • Measure Queries: Wrap all ORM queries inside with CaptureQueriesContext(connection) as ctx: and print len(ctx) to the terminal so you verify zero N+1 leaks.
+# • 5 ORM Queries Inside student_reports:
+# 	1. overall_stats: Use Student.objects.aggregate(...) to compute total_students, avg_marks, highest_marks, and lowest_marks.
+# 	2. dept_report: Annotate Department.objects with student_count (Count("students")) and avg_marks (Avg("students__marks")), ordered by "-avg_marks", "code".
+# 	3. course_report: Annotate Course.objects with enrolled_count (Count("students")) and avg_marks (Avg("students__marks")), ordered by "-enrolled_count", "code".
+# 	4. skill_report: Annotate Skill.objects with student_count (Count("students")), ordered by "-student_count", "name".
+# 	5. top_students: Fetch the top 3 students (order_by("-marks", "name")[:3]) with "department", "course", and "profile" pre-joined via select_related(...). (Tip: wrap top_students in list(...) inside the with block so CaptureQueriesContext counts its SQL query too!)
+# • Render: Pass all 5 variables + "query_count": len(ctx) into render(request, "students/reports.html", context).
+
+def student_reports(request):
+    with CaptureQueriesContext(connection) as ctx:
+
+        overall_stats = Student.objects.aggregate(
+            total_students = Count("name"),
+            avg_marks = Avg("marks"),
+            highest_marks = Max("marks"),
+            lowest_marks = Min("marks"),
+        )
+
+        dept_report = Department.objects.annotate(
+            student_count = Count("students"),
+            avg_marks = Avg("students__marks")
+        ).order_by("-avg_marks","code")
+
+        course_report = Course.objects.annotate(
+            enrolled_count = Count("students"),
+            avg_marks = Avg("students__marks"),
+        ).order_by("-enrolled_count","code")
+
+        skill_report = Skill.objects.annotate(
+            student_count = Count("students"),   
+        ).order_by("-student_count","name")
+
+
+        top_students = list(
+            Student.objects.select_related("department","course","profile").order_by("-marks","name")[:3]
+        )
+
+        unassigned_students = list(
+            Student.objects.filter(Q(department__isnull=True) | Q(course__isnull=True))
+            .select_related("department", "course")
+            .order_by("name")
+        )
+
+
+    print(f"Total Sql queries executed is: ",{len(ctx)})
+
+
+    context = {
+        "overall_stats":overall_stats,
+        "dept_report":dept_report,
+        "course_report":course_report,
+        "skill_report":skill_report,
+        "top_students":top_students,
+        "unassigned_students":unassigned_students,
+        "query_count":len(ctx),
+    }
+
+    return render(request,"students/report.html",context)
+        

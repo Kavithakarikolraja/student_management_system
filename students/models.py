@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models import Q
 
 # Create your models here.
 
@@ -35,6 +36,15 @@ class Skill(models.Model):
 
 class Student(models.Model):
 
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(marks__gte=0) & Q(marks__lte=100),
+                name = "student_marks_between_0_and_100",
+            )
+        ]
+
+
     name = models.CharField(max_length=100)
     email = models.EmailField(unique=True)
     city = models.CharField(max_length=100)
@@ -58,11 +68,14 @@ class Student(models.Model):
         blank=True,
         related_name="students",
     )
+    
     marks = models.PositiveIntegerField(default=0)
     joined_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"{self.name} ({self.email})"
+
+    
 
 
 class StudentProfile(models.Model):
@@ -117,3 +130,30 @@ class StudentProfile(models.Model):
 # course_stats = Course.objects.annotate(student_count=Count("students"), avg_marks=Avg("students__marks"))
 # for c in course_stats:
 #     print(f"{c.code} ({c.title}) -> Students: {c.student_count}, Avg Marks: {c.avg_marks}")
+
+
+
+# from students.models import Student, Skill, StudentProfile
+
+# # 1. Fetch an existing Student instance
+# s = Student.objects.first()
+
+# # 2. Create a StudentProfile (forward link) & print bio from Student (reverse access)
+# StudentProfile.objects.create(student=s, bio="Backend engineer in training")
+# print(s.profile.bio)
+
+# # 3. Create 3 Skill objects & attach all 3 using .add()
+# py = Skill.objects.create(name="Python")
+# dj = Skill.objects.create(name="Django")
+# pg = Skill.objects.create(name="PostgreSQL")
+# s.skills.add(py, dj, pg)
+
+# # 4. Print skills from Student (forward) & students from Django skill (reverse)
+# print(s.skills.all())
+# print(dj.students.all())
+
+# # 5. Combine select_related (1-to-1 / FK) + prefetch_related (M2M) in one query
+# students = Student.objects.select_related("department", "profile").prefetch_related("skills").all()
+# for st in students:
+#     print(st.name, st.department, getattr(st, "profile", None), list(st.skills.all()))
+

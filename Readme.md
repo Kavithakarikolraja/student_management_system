@@ -43,3 +43,7 @@ Day 10 - Mon, Dec 28, 2026
 Day 11 - Tue, Dec 29, 2026
 • Built: Benchmarked and eliminated N+1 queries in Django (reducing 17 SQL queries down to 2 using select_related and prefetch_related), verified live view query counts with CaptureQueriesContext, upgraded index.html with skill pill badges and profile bio, registered Skill in admin.py, solved Longest Substring Without Repeating Characters in Java (O(N) Sliding Window), and wrote SQL LEFT JOIN anti-join queries.
 • Learned: Django QuerySet lazy evaluation, how select_related (SQL JOIN) differs from prefetch_related (WHERE IN batch query + Python join), avoiding expensive allocations/queries inside loops, OS ephemeral ports vs. Static NAT, Dynamic NAT, and PAT (NAT Overload) for sharing 1 public IP across outbound Django API calls.
+
+Day 12 - Wed, Dec 30, 2026 (Week 2 Completion)
+• Built: Added PostgreSQL CheckConstraint (0-100 marks) via migration 0004, wrote and verified 15 independent Django ORM queries, built the Student Management System /reports/ dashboard (executing in 3 SQL queries via CaptureQueriesContext), solved Container With Most Water in Java (O(N) Two Pointers), and wrote SQL scalar and multi-row IN subqueries.
+• Learned: Database-level CheckConstraints, distinct related_name rules for multiple ForeignKeys to the same model, explaining select_related (SQL JOIN) vs. prefetch_related (WHERE IN + Python join), SQL subqueries from scratch, and IPv6 concepts (128-bit hex addressing, ::1 loopback, SLAAC, why IPv6 eliminates NAT while keeping stateful firewalls, and Dual-Stack servers).

@@ -1,5 +1,5 @@
 from django.contrib import admin
-from . models import Student,Department,Course,Skill
+from . models import Student,Department,Course,Skill,StudentProfile
 
 # Register your models here.
 
@@ -7,3 +7,4 @@ admin.site.register(Student)
 admin.site.register(Department)
 admin.site.register(Course)
 admin.site.register(Skill)
+admin.site.register(StudentProfile)
