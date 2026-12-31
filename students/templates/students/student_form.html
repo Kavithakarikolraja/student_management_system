@@ -1,0 +1,14 @@
+{% extends "students/base.html" %}
+{% block title %} Add New Student {% endblock %}
+
+{% block content %}
+<h2>Add New Student</h2>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save Student</button>
+</form>
+
+<p><a href="{% url 'students:page_list' %}">Back to Student Directory</a></p>
+{% endblock %}

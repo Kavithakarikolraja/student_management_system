@@ -9,7 +9,53 @@ from django.db.models import Q,Count,Avg,Min,Max
 from . models import Student,Department,Course,Skill
 from django.test.utils import CaptureQueriesContext
 from django.db import connection
+from django.contrib.auth import login,logout
+from django.contrib.auth.forms import UserCreationForm,AuthenticationForm
+from django.contrib.auth.decorators import login_required
 
+#-----------------Authentication viewss-------------------------------
+
+# 2. register_view(request):
+# 	• Check if request.method == 'POST'.
+# 	• If POST, instantiate UserCreationForm with request.POST. If form.is_valid(), save it into a user variable, call login(request, user), and redirect to your student list URL name.
+# 	• If GET, instantiate an empty UserCreationForm.
+# 	• Render 'register.html' passing {'form': form}.
+
+def register_view(request):
+
+    if request.method == "POST":
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request,user)
+            return redirect('students:page_list')
+    else:
+        form = UserCreationForm()
+
+    return render(request,'students/register.html',{'form':form})
+
+def login_view(request):
+
+    if request.method == "POST":
+        form = AuthenticationForm(request,data = request.POST)
+        if form.is_valid():
+            user = form.get_user()
+            login(request,user)
+            return redirect('students:page_list')
+    else:
+        form = AuthenticationForm()
+    return render(request,'students/login.html',{'form':form})
+
+def logout_view(request):
+    if request.method == "POST":
+        logout(request)
+    return redirect('students:login')
+
+
+
+
+
+    
 # Create your views here.
 
 STUDENTS_DB = [
@@ -17,9 +63,12 @@ STUDENTS_DB = [
     {"id": 2, "name": "Priya Nair", "email": "priya@example.com", "city": "Coimbatore"},
 ]
 
+@login_required(login_url='students:login')
 def student_page_list(request):
     return render(request,"students/list.html",{"students":STUDENTS_DB})
 
+
+@login_required(login_url='students:login')
 def student_page_detail(request, student_id):
     for student in STUDENTS_DB:
         if student["id"] == student_id:
@@ -34,6 +83,8 @@ def student_page_detail(request, student_id):
 
 # again uppdgrading to perform ORM related operations
 
+
+@login_required(login_url='students:login')
 def student_list(request):
 
     query = request.GET.get("q"," ").strip()
@@ -89,6 +140,7 @@ def student_list(request):
 # 	• Calculate new_id = STUDENTS_DB[-1]["id"] + 1 if STUDENTS_DB else 1, create the new_student dictionary, append() it to STUDENTS_DB, and return JsonResponse(new_student, status=201).
 
 @csrf_exempt
+@login_required(login_url='students:login')
 def create_student(request):
 
     if request.method != "POST":
@@ -130,7 +182,7 @@ def create_student(request):
 
 
 
-
+@login_required(login_url='students:login')
 def student_detail(request,student_id):
 
    if request.method != "GET":
@@ -148,13 +200,14 @@ def student_detail(request,student_id):
         "Error" : "Student not found"
     },status = 404)
 
-
+@login_required(login_url='students:login')
 def student_by_departement(request,dept_name):
     return JsonResponse({
         "route" :"by_departemnt",
         "department":dept_name
     })
 
+@login_required(login_url='students:login')
 def student_profile_slug(request,profile_slug):
     return JsonResponse({
         "route":"profile_slug",
@@ -177,7 +230,7 @@ def student_profile_slug(request,profile_slug):
 # 		• Create an empty unbound form: form = StudentForm().
 # 	• At the bottom (runs for both GET and invalid POST so errors display!): return render(request, "students/register.html", {"form": form}).
 
-
+@login_required(login_url='students:login')
 def student_register(request):
 
     if request.method == "POST":
@@ -190,7 +243,7 @@ def student_register(request):
     else:
         form =  StudentForm()
 
-    return render(request,"students/register.html",{"form":form})
+    return render(request,"students/student_form.html",{"form":form})
 
 
 # • student_edit(request, student_id):
@@ -202,6 +255,8 @@ def student_register(request):
 # 		• Create form = StudentForm(initial=student, student_id=student_id).
 # 	4. Return render(request, "students/edit.html", {"form": form, "student": student}).
 
+
+@login_required(login_url='students:login')
 def student_edit(request,student_id):
 
     student = next((s for s in STUDENTS_DB if s["id"] == student_id), None)
@@ -225,7 +280,7 @@ def student_edit(request,student_id):
 # 	1. Only allow POST: if request.method != "POST", return HttpResponse("Method not allowed", status=405).
 # 	2. Loop with enumerate(STUDENTS_DB), find matching student_id, STUDENTS_DB.pop(i), break, and return redirect("students:page_list") (if not found, return 404).
 
-
+@login_required(login_url='students:login')
 def student_delete(request,student_id):
     if request.method != "POST":
         return HttpResponse("Method not allowed",status=405)
@@ -255,6 +310,7 @@ def student_delete(request,student_id):
 # 	5. top_students: Fetch the top 3 students (order_by("-marks", "name")[:3]) with "department", "course", and "profile" pre-joined via select_related(...). (Tip: wrap top_students in list(...) inside the with block so CaptureQueriesContext counts its SQL query too!)
 # • Render: Pass all 5 variables + "query_count": len(ctx) into render(request, "students/reports.html", context).
 
+@login_required(login_url='students:login')
 def student_reports(request):
     with CaptureQueriesContext(connection) as ctx:
 
