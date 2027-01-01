@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+</head>
+<body>
+    <h1>Admin Control Panel</h1>
+    <p>Welcome, <strong>{{ request.user.username }}</strong> | Role: <strong>Admin</strong></p>
+    <p>Only users in the Admin group can view this page.</p>
+
+    <form method="POST" action="{% url 'students:logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+    </form>
+</body>
+</html>

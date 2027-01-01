@@ -12,6 +12,8 @@ from django.db import connection
 from django.contrib.auth import login,logout
 from django.contrib.auth.forms import UserCreationForm,AuthenticationForm
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import Group,User
+from django.core.exceptions import PermissionDenied
 
 #-----------------Authentication viewss-------------------------------
 
@@ -21,12 +23,42 @@ from django.contrib.auth.decorators import login_required
 # 	• If GET, instantiate an empty UserCreationForm.
 # 	• Render 'register.html' passing {'form': form}.
 
+def is_admin(user):
+    if user.is_superuser or  user.groups.filter(name="Admin").exists():
+        return True
+    
+
+def is_student(user):
+    if user.groups.filter(name="Student").exists():
+        return True
+
+
+
+    
+@login_required(login_url='students:login')
+def admin_dashboard_view(request):
+
+    if not is_admin(request.user):
+        raise PermissionDenied
+    return render(request,'students/admin_dashboard.html')
+
+
+@login_required(login_url='students:login')
+def student_dashboard_view(request):
+
+    if not is_student(request.user):
+        raise PermissionDenied
+    return render(request,'students/student_dashboard.html')
+
+
 def register_view(request):
 
     if request.method == "POST":
         form = UserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
+            students_group,created = Group.objects.get_or_create(name="Student")
+            user.groups.add(students_group)
             login(request,user)
             return redirect('students:page_list')
     else:
@@ -41,7 +73,10 @@ def login_view(request):
         if form.is_valid():
             user = form.get_user()
             login(request,user)
-            return redirect('students:page_list')
+            if is_admin(user):
+                return redirect('students:admin_dashboard')
+            else:
+                return redirect('students:student_dashboard')
     else:
         form = AuthenticationForm()
     return render(request,'students/login.html',{'form':form})
