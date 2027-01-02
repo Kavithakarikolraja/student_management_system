@@ -14,8 +14,84 @@ from django.contrib.auth.forms import UserCreationForm,AuthenticationForm
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group,User
 from django.core.exceptions import PermissionDenied
+from django.views import View
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.views.generic import ListView,DetailView
 
-#-----------------Authentication viewss-------------------------------
+
+
+# 1. Equivalent FBV and CBV (with Session Inspection)
+
+# • visit_counter_fbv(request):
+# 	1. Read "visits" from request.session.get("visits", 0) and add 1.
+# 	2. Save the new count back into request.session["visits"].
+# 	3. Return HttpResponse(f"FBV Visits: {visits}").
+# • VisitCounterCBV(View):
+# 	1. Define get(self, request) inside the class.
+# 	2. Read "visits" from request.session.get("visits", 0), increment by 1, and update request.session["visits"].
+# 	3. Return HttpResponse(f"CBV Visits: {visits}").
+# 	4. In urls.py, wire it using VisitCounterCBV.as_view().
+
+def visit_counter_fbv(request):
+    visits = request.session.get("visits",0)+1
+    request.session["visits"] = visits
+    return HttpResponse(f"FBV visits : {visits}")
+
+class visitCounterCBV(View):
+
+    def get(self,request):
+        visits = request.session.get("visits",0)+1
+        request.session["visits"] = visits
+        return HttpResponse(f"FBV visits : {visits}")
+        
+
+# • set_theme(request):
+# 	1. Create a response object: response = HttpResponse("Theme saved") (or redirect(...)).
+# 	2. Attach a non-sensitive cookie: response.set_cookie("theme", "dark", max_age=3600).
+# 	3. Return response.
+# • read_theme(request):
+# 	1. Read the cookie using request.COOKIES.get("theme", "light").
+# 	2. Return HttpResponse(f"Current theme: {theme}").
+
+
+def set_theme(request):
+    response = HttpResponse("Theme saved..!!")
+    response.set_cookie("theme","dark",max_age=3600)
+    return response
+
+def read_theme(request):
+    theme = request.COOKIES.get("theme","light")
+    return HttpResponse(f"Current theme: {theme}")
+
+
+# 3. Student List & Detail CBVs (with Login Protection)
+
+# • StudentListView(LoginRequiredMixin, ListView):
+# 	1. Inherit LoginRequiredMixin first (on the left) and ListView second.
+# 	2. Set class attribute model = Student.
+# 	3. Set template_name = "students/student_list.html" and context_object_name = "students".
+# 	4. Optional: Set login_url = "/login/" if not configured globally in settings.py.
+# • StudentDetailView(LoginRequiredMixin, DetailView):
+# 	1. Inherit LoginRequiredMixin first and DetailView second.
+# 	2. Set model = Student, template_name = "students/student_detail.html", and context_object_name = "student".
+# 	3. In urls.py, use <int:pk>/ in the route path and .as_view() on the class.
+
+
+class StudentListView(LoginRequiredMixin,ListView):
+    model = Student
+    template_name = "students/cbv_student_list.html"
+    context_object_name = "students"
+    login_url = "students:login"
+
+class StudentDetailView(LoginRequiredMixin,DetailView):
+    model = Student
+    template_name = "students/cbv_student_detail.html"
+    context_object_name = "student"
+    login_url = "students:login"
+
+
+
+#-----------------Authentication views-------------------------------
 
 # 2. register_view(request):
 # 	• Check if request.method == 'POST'.
@@ -236,7 +312,7 @@ def student_detail(request,student_id):
     },status = 404)
 
 @login_required(login_url='students:login')
-def student_by_departement(request,dept_name):
+def student_by_department(request,dept_name):
     return JsonResponse({
         "route" :"by_departemnt",
         "department":dept_name

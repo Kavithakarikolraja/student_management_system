@@ -1,0 +1,35 @@
+{% extends "students/base.html" %}
+{% block title %} Student Directory (CBV) {% endblock %}
+
+{% block content %}
+<h2>Total Students: {{ students|length }}</h2>
+<nav>
+    {% if request.user.is_authenticated %}
+        <span>
+            Logged in as: <strong>{{ request.user.username }}</strong>
+            {% if request.user.is_staff %}(Admin){% else %}(Student){% endif %}
+        </span>
+        <form method="post" action="{% url 'students:logout' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+        </form>
+    {% else %}
+        <a href="{% url 'students:login' %}">Login</a> | <a href="{% url 'students:register' %}">Register</a>
+    {% endif %}
+</nav>
+<hr>
+
+<ul>
+    {% for s in students %}
+        <li>
+            <a href="{% url 'students:student_detail' s.id %}">{{ s.name }}</a>
+            {{ s.city }}
+            {% if s.city == "Chennai" %}
+                <strong>[HQ city]</strong>
+            {% endif %}
+        </li>
+    {% empty %}
+        <p>No students found.</p>
+    {% endfor %}
+</ul>
+{% endblock %}
